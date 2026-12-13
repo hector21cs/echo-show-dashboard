@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Panel · Echo Show 8</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main id="dashboard" class="dashboard" aria-label="Panel personalizado de Héctor">
+    <!-- COLUMNA 1: Saludo, Reloj, Tiempo de Portugalete y Pie -->
+    <section class="col col-left" aria-label="Reloj y meteorología">
+      <header class="clock-block">
+        <div class="status-row">
+          <span id="greeting" class="greeting">Buenas noches, Héctor</span>
+          <span id="connection-badge" class="connection-badge is-demo" title="Estado de conexión con Google">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="connection-label">Modo demo</span>
+          </span>
+        </div>
+
+        <div id="current-date" class="current-date">Domingo, 13 de diciembre</div>
+
+        <div class="clock-display" aria-live="off">
+          <span id="clock-hm" class="clock-hm">20:55</span>
+          <span id="clock-ss" class="clock-ss">00</span>
+        </div>
+      </header>
+
+      <article class="panel weather-card" aria-label="Tiempo en Portugalete">
+        <div class="weather-top">
+          <div>
+            <div class="weather-location">Portugalete · Ahora</div>
+            <div class="weather-main-row">
+              <span id="weather-temp" class="weather-temp">--°</span>
+              <span id="weather-desc" class="weather-desc">Cargando tiempo…</span>
+            </div>
+          </div>
+          <div id="weather-icon" class="weather-icon" aria-hidden="true"></div>
+        </div>
+
+        <div class="weather-meta">
+          <span id="weather-minmax">Máx --° · Mín --°</span>
+          <span class="weather-rain">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+            </svg>
+            <span id="weather-rain">Lluvia --%</span>
+          </span>
+        </div>
+
+        <div id="weather-hourly" class="weather-hourly" aria-label="Previsión próximas horas"></div>
+      </article>
+
+      <footer class="left-footer">
+        <span id="sync-text" class="sync-text">Sincronizando…</span>
+        <div class="footer-actions">
+          <button type="button" id="btn-refresh" class="btn-pill" aria-label="Actualizar datos">
+            <svg id="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+            <span>Actualizar</span>
+          </button>
+          <button type="button" id="btn-night" class="btn-icon" aria-pressed="false" title="Modo noche" aria-label="Activar o desactivar modo noche">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+          <button type="button" id="btn-settings" class="btn-icon" title="Ajustes locales" aria-label="Abrir ajustes locales">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- COLUMNA 2: Agenda de hoy (Google Calendar) -->
+    <section class="col panel calendar-panel" aria-label="Agenda de hoy">
+      <header class="panel-header">
+        <div class="panel-title-wrap">
+          <svg class="accent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+          <h2 class="panel-title">Agenda de hoy</h2>
+        </div>
+        <span id="calendar-badge" class="pill-accent">0 restantes</span>
+      </header>
+
+      <div id="calendar-next-slot" class="calendar-next-slot"></div>
+      <div id="calendar-list" class="calendar-list"></div>
+    </section>
+
+    <!-- COLUMNA 3: Tareas pendientes (arriba) + Lista de la compra (abajo) -->
+    <section class="col col-right" aria-label="Tareas y lista de la compra">
+      <article class="panel split-card" aria-label="Tareas pendientes">
+        <header class="panel-header compact">
+          <div class="panel-title-wrap">
+            <svg class="accent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 11 12 14 22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </svg>
+            <h2 class="panel-title">Tareas</h2>
+          </div>
+          <span id="tasks-counter" class="muted-counter">0 pendientes</span>
+        </header>
+        <div id="tasks-list" class="tasks-list"></div>
+      </article>
+
+      <article class="panel split-card" aria-label="Lista de la compra">
+        <header class="panel-header compact">
+          <div class="panel-title-wrap">
+            <svg class="success-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+            <h2 class="panel-title">Compra</h2>
+          </div>
+          <span id="shopping-counter" class="muted-counter">0 productos</span>
+        </header>
+        <div id="shopping-grid" class="shopping-grid"></div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Modal de ajustes locales (solo PC / pruebas fuera de Alexa) -->
+  <div id="settings-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="settings-title">Ajustes locales (pruebas en navegador)</h3>
+        <button type="button" id="btn-close-settings" class="btn-icon" aria-label="Cerrar ajustes">✕</button>
+      </div>
+      <p class="modal-note">
+        Estos datos se guardan solo en este navegador (<code>localStorage</code>), nunca en el código público de GitHub. En el Echo Show entran automáticamente desde tu Skill privada de Alexa.
+      </p>
+      <form id="settings-form" class="settings-form">
+        <label class="field">
+          <span>URL de Google Apps Script (<code>/exec</code>)</span>
+          <input id="input-api-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>Token secreto</span>
+          <input id="input-api-token" type="password" placeholder="Tu token de Code.gs" autocomplete="off" />
+        </label>
+        <div class="modal-actions">
+          <button type="button" id="btn-clear-settings" class="btn-secondary">Volver a modo demo</button>
+          <button type="submit" class="btn-primary">Guardar y conectar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SDK oficial de Alexa HTML (si falla o se abre en PC, app.js hace fallback limpio) -->
+  <script src="https://d216vxw5v655k8.cloudfront.net/sdk/alexa-html-1.1.min.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
