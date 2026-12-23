@@ -1,6 +1,6 @@
 'use strict';
 
-const WEB_APP_URL = process.env.WEB_APP_URL || 'https://hector21cs.github.io/echo-show-dashboard/';
+const WEB_APP_URL = process.env.WEB_APP_URL || 'https://echo-show-dashboard-seven.vercel.app/';
 const GOOGLE_API_URL = process.env.GOOGLE_API_URL || '';
 const GOOGLE_API_TOKEN = process.env.GOOGLE_API_TOKEN || '';
 const USER_NAME = process.env.USER_NAME || 'Héctor';
@@ -53,13 +53,20 @@ function handleAlexaEnvelope(envelope) {
       ? envelope.context.System.device.supportedInterfaces
       : {};
   const supportsHtml = Boolean(supportedInterfaces['Alexa.Presentation.HTML']);
+  const supportsApl = Boolean(supportedInterfaces['Alexa.Presentation.APL']);
+
+  console.log('[alexa]', JSON.stringify({
+    requestType,
+    interfaces: Object.keys(supportedInterfaces)
+  }));
 
   if (requestType === 'LaunchRequest') {
     if (!supportsHtml) {
+      const text = supportsApl
+        ? 'Tu Echo Show no admite pantalla web HTML, solo pantallas APL. Avisa para activar el modo APL.'
+        : 'Este dispositivo no tiene activada la pantalla web. Ábrelo desde tu Echo Show y asegúrate de activar Alexa Web API for Games.';
       return buildSpeechResponse({
-        text:
-          'Este dispositivo no tiene activada la pantalla web. ' +
-          'Ábrelo desde tu Echo Show y asegúrate de activar Alexa Web API for Games.',
+        text,
         shouldEndSession: true
       });
     }
