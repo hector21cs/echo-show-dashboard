@@ -9,7 +9,7 @@
     TIMEZONE: 'Europe/Madrid',
     WEATHER_REFRESH_MS: 15 * 60 * 1000,
     GOOGLE_REFRESH_MS: 5 * 60 * 1000,
-    ALEXA_INIT_TIMEOUT_MS: 1500
+    ALEXA_INIT_TIMEOUT_MS: 5000
   };
 
   const STORAGE_KEYS = {
@@ -648,36 +648,60 @@
       return Promise.resolve(null);
     }
 
+    let timedOut = false;
+
+    const createPromise = window.Alexa.create({ version: '1.1' })
+      .then(({ alexa, message }) => {
+        state.alexaClient = alexa;
+
+        let shouldRefetch = false;
+        if (message && typeof message === 'object') {
+          if (message.userName && message.userName !== state.userName) {
+            state.userName = String(message.userName);
+            shouldRefetch = true;
+          }
+          if (message.apiUrl && !String(message.apiUrl).includes('PEGA_AQUI')) {
+            const nextUrl = String(message.apiUrl).trim();
+            if (nextUrl && nextUrl !== state.apiUrl) {
+              state.apiUrl = nextUrl;
+              shouldRefetch = true;
+            }
+          }
+          if (message.apiToken && !String(message.apiToken).includes('PEGA_AQUI')) {
+            const nextToken = String(message.apiToken).trim();
+            if (nextToken && nextToken !== state.apiToken) {
+              state.apiToken = nextToken;
+              shouldRefetch = true;
+            }
+          }
+        }
+
+        if (alexa && alexa.skill && typeof alexa.skill.onMessage === 'function') {
+          alexa.skill.onMessage((msg) => {
+            if (msg && msg.action === 'refresh') {
+              refreshAll();
+            }
+          });
+        }
+
+        if (timedOut && shouldRefetch) {
+          updateClock();
+          fetchGoogleDashboard();
+        }
+
+        return alexa;
+      })
+      .catch((err) => {
+        console.warn('Alexa HTML SDK no activo (modo navegador):', err);
+        return null;
+      });
+
     return Promise.race([
-      window.Alexa.create({ version: '1.1' })
-        .then(({ alexa, message }) => {
-          state.alexaClient = alexa;
-
-          if (message && typeof message === 'object') {
-            if (message.userName) state.userName = String(message.userName);
-            if (message.apiUrl && !String(message.apiUrl).includes('PEGA_AQUI')) {
-              state.apiUrl = String(message.apiUrl).trim();
-            }
-            if (message.apiToken && !String(message.apiToken).includes('PEGA_AQUI')) {
-              state.apiToken = String(message.apiToken).trim();
-            }
-          }
-
-          if (alexa && alexa.skill && typeof alexa.skill.onMessage === 'function') {
-            alexa.skill.onMessage((msg) => {
-              if (msg && msg.action === 'refresh') {
-                refreshAll();
-              }
-            });
-          }
-
-          return alexa;
-        })
-        .catch((err) => {
-          console.warn('Alexa HTML SDK no activo (modo navegador):', err);
-          return null;
-        }),
-      new Promise((resolve) => setTimeout(() => resolve(null), CONFIG.ALEXA_INIT_TIMEOUT_MS))
+      createPromise,
+      new Promise((resolve) => setTimeout(() => {
+        timedOut = true;
+        resolve(null);
+      }, CONFIG.ALEXA_INIT_TIMEOUT_MS))
     ]);
   }
 
