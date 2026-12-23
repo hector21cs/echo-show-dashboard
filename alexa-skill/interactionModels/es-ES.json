@@ -1,7 +1,7 @@
 {
   "interactionModel": {
     "languageModel": {
-      "invocationName": "mi panel",
+      "invocationName": "tablero obsidiana",
       "intents": [
         {
           "name": "RefreshIntent",
